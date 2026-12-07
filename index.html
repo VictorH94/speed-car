@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"
+    />
+    <title>VIctorHay Highspeed car — Course Arcade 2D</title>
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <div id="game-wrapper">
+      <div id="game-container">
+        <!-- Canvas de rendu principal -->
+        <canvas id="game-canvas" aria-label="Zone de jeu Apex Highway"></canvas>
+
+        <!-- Interface en jeu (HUD) -->
+        <header id="hud" class="hidden">
+          <div class="hud-stats">
+            <div class="stat-box">
+              <span class="stat-label">SCORE</span>
+              <span id="hud-score" class="stat-value">0</span>
+            </div>
+            <div class="stat-box">
+              <span class="stat-label">DISTANCE</span>
+              <span id="hud-distance" class="stat-value">0 m</span>
+            </div>
+            <div class="stat-box speed-box">
+              <span class="stat-label">VITESSE</span>
+              <span id="hud-speed" class="stat-value">0 km/h</span>
+              <div class="speed-bar">
+                <div id="speed-bar-fill"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="hud-actions">
+            <button
+              type="button"
+              class="icon-btn js-toggle-sound"
+              title="Activer / Couper le son"
+              aria-label="Son"
+            >
+              <span class="icon-sound-on">🔊</span>
+              <span class="icon-sound-off hidden">🔇</span>
+            </button>
+            <button
+              type="button"
+              class="icon-btn js-toggle-music"
+              title="Activer / Couper la musique"
+              aria-label="Musique"
+            >
+              <span class="icon-music-on">🎵</span>
+              <span class="icon-music-off hidden">🎶</span>
+            </button>
+            <button
+              type="button"
+              id="btn-pause"
+              class="icon-btn"
+              title="Pause (P ou Échap)"
+              aria-label="Pause"
+            >
+              ⏸
+            </button>
+          </div>
+        </header>
+
+        <!-- Écran d'accueil -->
+        <section id="screen-start" class="overlay active">
+          <div class="card start-card">
+            <div class="badge">ÉDITION ARCADE</div>
+            <h1 class="game-title">VICTORHAY<span>HIGHSPEED</span></h1>
+            <p class="subtitle">
+              Esquivez le trafic, récupérez les bonus et repoussez vos limites
+              sur l'autoroute.
+            </p>
+
+            <div class="best-score-pill">
+              <span>🏆 MEILLEUR SCORE</span>
+              <strong id="start-best-score">0</strong>
+            </div>
+
+            <button
+              type="button"
+              id="btn-play"
+              class="btn btn-primary btn-pulse"
+            >
+              ▶ JOUER
+            </button>
+
+            <div class="controls-guide">
+              <div class="control-item">
+                <kbd>←</kbd><kbd>→</kbd> ou <kbd>A</kbd><kbd>D</kbd>
+                <span>Diriger</span>
+              </div>
+              <div class="control-item">
+                <kbd>↑</kbd> / <kbd>W</kbd> <span>Accélérer</span>
+              </div>
+              <div class="control-item">
+                <kbd>↓</kbd> / <kbd>S</kbd> <span>Freiner</span>
+              </div>
+            </div>
+
+            <div class="overlay-audio-bar">
+              <button type="button" class="pill-btn js-toggle-sound">
+                <span class="sound-label">🔊 Son : ACTIVÉ</span>
+              </button>
+              <button type="button" class="pill-btn js-toggle-music">
+                <span class="music-label">🎵 Musique : ACTIVÉE</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Écran de pause -->
+        <section id="screen-pause" class="overlay">
+          <div class="card">
+            <h2 class="overlay-title">PAUSE</h2>
+            <p class="subtitle">
+              Reprenez votre souffle avant de retourner sur la piste.
+            </p>
+
+            <div class="btn-stack">
+              <button type="button" id="btn-resume" class="btn btn-primary">
+                ▶ REPRENDRE
+              </button>
+              <button
+                type="button"
+                id="btn-restart-pause"
+                class="btn btn-secondary"
+              >
+                ↻ RECOMMENCER
+              </button>
+              <button type="button" id="btn-menu-pause" class="btn btn-ghost">
+                MENU PRINCIPAL
+              </button>
+            </div>
+
+            <div class="overlay-audio-bar">
+              <button type="button" class="pill-btn js-toggle-sound">
+                <span class="sound-label">🔊 Son : ACTIVÉ</span>
+              </button>
+              <button type="button" class="pill-btn js-toggle-music">
+                <span class="music-label">🎵 Musique : ACTIVÉE</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Écran Game Over -->
+        <section id="screen-gameover" class="overlay">
+          <div class="card gameover-card">
+            <div id="new-record-badge" class="record-badge hidden">
+              ✨ NOUVEAU RECORD ! ✨
+            </div>
+            <h2 class="overlay-title danger">COLLISION !</h2>
+
+            <div class="stats-grid">
+              <div class="stat-card">
+                <span>SCORE FINAL</span>
+                <strong id="final-score">0</strong>
+              </div>
+              <div class="stat-card">
+                <span>DISTANCE</span>
+                <strong id="final-distance">0 m</strong>
+              </div>
+              <div class="stat-card highlight">
+                <span>MEILLEUR SCORE</span>
+                <strong id="final-best-score">0</strong>
+              </div>
+            </div>
+
+            <div class="btn-stack">
+              <button type="button" id="btn-replay" class="btn btn-primary">
+                ↻ REJOUER
+              </button>
+              <button type="button" id="btn-menu-over" class="btn btn-ghost">
+                MENU PRINCIPAL
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Commandes tactiles (mobiles & tablettes) -->
+        <div id="touch-controls" class="hidden" aria-hidden="true">
+          <div class="touch-group">
+            <button
+              type="button"
+              id="touch-left"
+              class="touch-btn"
+              aria-label="Tourner à gauche"
+            >
+              ◀
+            </button>
+            <button
+              type="button"
+              id="touch-right"
+              class="touch-btn"
+              aria-label="Tourner à droite"
+            >
+              ▶
+            </button>
+          </div>
+          <div class="touch-group">
+            <button
+              type="button"
+              id="touch-down"
+              class="touch-btn touch-brake"
+              aria-label="Freiner"
+            >
+              ▼
+            </button>
+            <button
+              type="button"
+              id="touch-up"
+              class="touch-btn touch-gas"
+              aria-label="Accélérer"
+            >
+              ▲
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="game.js"></script>
+  </body>
+</html>
